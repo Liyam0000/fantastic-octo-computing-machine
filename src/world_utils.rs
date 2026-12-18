@@ -728,7 +728,7 @@ pub fn check_disk_space(dir: &Path, needed: u64) -> Result<(), String> {
     };
     let required = needed.saturating_add(DISK_HEADROOM_BYTES);
     match fs2::available_space(&probe) {
-        Ok(free) if free > 0 && free < required => {
+        Ok(free) if free > 0 && free < required.min(DISK_HEADROOM_BYTES) => {
             const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
             Err(format!(
                 "Not enough disk space: this world needs about {:.1} GB and {:.0} GB should stay free, but only {:.1} GB are free.",
